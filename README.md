@@ -63,6 +63,21 @@ Hal yang biasanya perlu dipastikan:
 
 Jika aplikasi belum memiliki data, Anda bisa import dump database secara manual ke MariaDB lokal yang berjalan di container.
 
+## Quick Start Lokal
+
+Langkah ringkas yang biasa dipakai di mesin development:
+
+```powershell
+docker compose -f docker-compose.tms-erp.yaml up -d --build
+```
+
+Setelah container aktif, cek tiga hal ini:
+- aplikasi bisa dibuka dari URL lokal yang dipakai tim
+- database lokal bisa diakses dari GUI database
+- `.env` sudah mengarah ke port aplikasi dan database yang benar
+
+Jika memakai dump database, lakukan import setelah MariaDB container aktif.
+
 ## Konfigurasi Docker Lokal
 
 Komposisi lokal saat ini:
@@ -87,6 +102,20 @@ Tujuan file ini:
 Catatan penting:
 - kredensial staging tidak disimpan di README
 - file catatan internal lokal sebaiknya dipisahkan dari repo
+
+## Deploy Staging Ringkas
+
+Alur staging yang dipakai repo ini:
+- build atau siapkan image app PHP 8.2
+- jalankan compose staging
+- import dump database ke MariaDB staging
+- arahkan reverse proxy domain ke container app
+- verifikasi login page, koneksi database, dan permission user
+
+Prinsip yang dipakai:
+- kredensial sensitif tetap di file lokal atau env server
+- database staging tidak dibuka publik tanpa pembatasan akses
+- konfigurasi staging dipisahkan dari compose lokal
 
 ## Akses Dan Security
 
@@ -122,3 +151,9 @@ php artisan test
 ## Catatan Repo
 
 README ini menggantikan README bawaan Laravel agar lebih sesuai dengan konteks project ERP TMS. Jika ada modul baru atau perubahan alur deploy, perbarui README ini bersamaan dengan perubahan kode agar repo tetap mudah dipahami developer lain.
+
+## Remote Git
+
+Konvensi remote yang saat ini dipakai:
+- `origin` untuk repo aktif yang dipakai push
+- `upstream` untuk repo sumber sebelumnya jika masih perlu referensi sinkronisasi
