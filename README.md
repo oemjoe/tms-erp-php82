@@ -1,59 +1,124 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ERP TMS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+ERP TMS adalah aplikasi internal berbasis Laravel untuk operasional transportasi, procurement, maintenance unit, invoicing, approval, dan administrasi master data.
 
-## About Laravel
+Project ini sudah disiapkan untuk:
+- pengembangan lokal dengan Docker
+- staging deployment dengan Docker dan reverse proxy
+- manajemen akses berbasis role dan permission
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Cakupan Modul
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Modul utama yang terlihat dari route aplikasi:
+- Auth dan dashboard
+- User, role, permission, dan approval flow
+- Master data service, lokasi, unit, brand, model, client/vendor, contract, unit rate, dan MRO item
+- Operasional P2H, mechanical inspection, maintenance, maintenance item, daily report, dan unit expired
+- Procurement purchase requisition, purchase requisition general, request quotation, purchase order, dan purchase order payment
+- Finance dan dokumen proforma invoice, invoice receipt, export PDF, export Excel, QR code, serta audit trail
+- Approval dan summary breakdown
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Teknologi
 
-## Learning Laravel
+- PHP `8.2`
+- Laravel `12`
+- MariaDB
+- Nginx + PHP-FPM di container aplikasi
+- Vite
+- Tailwind CSS 4
+- Axios
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Paket backend penting:
+- `spatie/laravel-permission`
+- `owen-it/laravel-auditing`
+- `maatwebsite/excel`
+- `barryvdh/laravel-dompdf`
+- `simplesoftwareio/simple-qrcode`
+- `yajra/laravel-datatables`
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Struktur Penting
 
-## Laravel Sponsors
+- `routes/web.php` untuk route utama modul
+- `docker-compose.tms-erp.yaml` untuk local Docker
+- `docker-compose.server155-staging.yml` untuk staging Docker
+- `docker/nginx.conf` untuk konfigurasi web server container
+- `Dockerfile` untuk build image aplikasi
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Menjalankan Lokal Dengan Docker
 
-### Premium Partners
+Prasyarat:
+- Docker Desktop aktif
+- file `.env` sudah tersedia dan disesuaikan
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Langkah umum:
 
-## Contributing
+```powershell
+docker compose -f docker-compose.tms-erp.yaml up -d --build
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Hal yang biasanya perlu dipastikan:
+- `APP_URL` mengarah ke host lokal yang dipakai
+- koneksi database di `.env` sesuai dengan port MariaDB lokal
+- data awal bisa diisi dari dump database jika dibutuhkan
 
-## Code of Conduct
+Jika aplikasi belum memiliki data, Anda bisa import dump database secara manual ke MariaDB lokal yang berjalan di container.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Konfigurasi Docker Lokal
 
-## Security Vulnerabilities
+Komposisi lokal saat ini:
+- app dibuild dari `Dockerfile`
+- image lokal bernama `tms-erp-app:local-php82`
+- web container memakai `docker/nginx.conf`
+- MariaDB menggunakan image `mariadb:11.8.6`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+File compose memakai env var agar port bisa diatur tanpa mengubah file:
+- `APP_FORWARD_PORT`
+- `MARIADB_FORWARD_PORT`
 
-## License
+## Staging
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Compose staging tersedia di `docker-compose.server155-staging.yml`.
+
+Tujuan file ini:
+- menjalankan app staging dan MariaDB di server Docker
+- memisahkan volume aplikasi dan database
+- memudahkan deploy ulang tanpa mengubah source utama aplikasi
+
+Catatan penting:
+- kredensial staging tidak disimpan di README
+- file catatan internal lokal sebaiknya dipisahkan dari repo
+
+## Akses Dan Security
+
+- Jangan commit file `.env`
+- Jangan commit dump database produksi atau staging
+- Jangan commit catatan kredensial internal
+- Gunakan `.gitignore` untuk menahan file sensitif dan artefak deploy lokal
+
+## Pengembangan
+
+Perintah yang umum dipakai:
+
+```powershell
+composer install
+php artisan key:generate
+php artisan migrate --force
+npm install
+npm run build
+```
+
+Untuk development non-Docker, project juga menyediakan script:
+
+```powershell
+composer run dev
+```
+
+## Testing
+
+```powershell
+php artisan test
+```
+
+## Catatan Repo
+
+README ini menggantikan README bawaan Laravel agar lebih sesuai dengan konteks project ERP TMS. Jika ada modul baru atau perubahan alur deploy, perbarui README ini bersamaan dengan perubahan kode agar repo tetap mudah dipahami developer lain.

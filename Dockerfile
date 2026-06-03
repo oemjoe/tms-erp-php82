@@ -2,7 +2,8 @@ FROM php:8.2-fpm-bookworm AS base
 
 WORKDIR /var/www/html
 
-RUN apt-get update && apt-get install -y \
+RUN rm -f /etc/apt/apt.conf.d/docker-clean \
+    && apt-get update && apt-get install -y \
     git \
     unzip \
     libcurl4-openssl-dev \

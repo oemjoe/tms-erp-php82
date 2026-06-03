@@ -19,6 +19,9 @@
 /storage/*.key
 /storage/pail
 /vendor
+.deploy/
+.env.git-source.txt
+/erp-tms.sql
 Homestead.json
 Homestead.yaml
 Thumbs.db
